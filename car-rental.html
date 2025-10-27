@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drive Now</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .nav { 
+            background: white; 
+            padding: 1rem 2rem; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .brand { font-size: 1.8rem; font-weight: bold; color: #3b82f6; }
+        .dot { color: #ef4444; }
+        .btn { 
+            padding: 0.75rem 1.5rem; 
+            border: none; 
+            border-radius: 8px; 
+            background: #3b82f6; 
+            color: white; 
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 2rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+        .dashboard-header { margin-bottom: 2rem; text-align: center; }
+        .dashboard-header h1 { color: white; font-size: 2.5rem; margin-bottom: 0.5rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .cars-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); 
+            gap: 2rem; 
+        }
+        .car-card { 
+            background: white; 
+            border-radius: 16px; 
+            overflow: hidden; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        .car-card:hover { transform: translateY(-5px); }
+        .car-image { 
+            height: 200px; 
+            background-size: cover;
+            background-position: center;
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .car-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(102,126,234,0.2), rgba(118,75,162,0.2));
+        }
+        .car-image span {
+            position: relative;
+            z-index: 1;
+        }
+        .car-info { padding: 1.5rem; }
+        .car-info h3 { font-size: 1.5rem; margin-bottom: 0.5rem; color: #1e293b; }
+        .car-type { color: #64748b; margin-bottom: 0.5rem; }
+        .car-location { color: #3b82f6; font-weight: 500; margin-bottom: 1rem; }
+        .car-price { 
+            font-size: 1.8rem; 
+            font-weight: bold; 
+            color: #059669; 
+            margin-bottom: 1rem; 
+        }
+        .btn-book { background: #059669; width: 100%; }
+        .btn-book:hover { background: #047857; }
+        .login-section { 
+            background: white; 
+            padding: 2rem; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            max-width: 400px;
+            margin: 2rem auto;
+            text-align: center;
+        }
+        .form-group { margin-bottom: 1rem; }
+        .form-group input { 
+            width: 100%; 
+            padding: 0.75rem; 
+            border: 2px solid #e2e8f0; 
+            border-radius: 8px; 
+        }
+        .hidden { display: none; }
+        .admin-panel {
+            background: rgba(255,255,255,0.1);
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+        .admin-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            align-items: end;
+        }
+        .admin-form input, .admin-form select {
+            padding: 0.75rem;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.9);
+        }
+        .remove-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+        .remove-btn:hover {
+            background: #dc2626;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+        }
+        .close {
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #64748b;
+        }
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .calendar-day {
+            padding: 0.75rem;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            cursor: pointer;
+            background: white;
+        }
+        .calendar-day:hover {
+            background: #f1f5f9;
+        }
+        .calendar-day.selected {
+            background: #3b82f6;
+            color: white;
+        }
+        .calendar-day.disabled {
+            background: #f9fafb;
+            color: #9ca3af;
+            cursor: not-allowed;
+        }
+        .date-input-section {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+        .filters-section {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .filter-group label {
+            font-weight: 600;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        .filter-group select {
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.9);
+            min-width: 150px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="brand">Drive Now</div>
+        <div>
+            <span id="welcome-msg"></span>
+            <button id="login-btn" class="btn" onclick="showLogin()">Login</button>
+            <button id="logout-btn" class="btn hidden" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <!-- Car Preview Section (Before Login) -->
+    <div id="preview-section" class="container">
+        <div class="dashboard-header">
+            <h1>🚗 Available Cars</h1>
+            <p style="color: rgba(255,255,255,0.9); font-size: 1.1rem;">Login to book your perfect ride</p>
+        </div>
+        <div id="preview-cars-grid" class="cars-grid">
+            <!-- Cars will be loaded here -->
+        </div>
+        <div style="text-align: center; margin-top: 2rem;">
+            <button class="btn" onclick="showLogin()" style="font-size: 1.2rem; padding: 1rem 2rem;">Login to Book Cars</button>
+        </div>
+    </div>
+
+    <!-- Login Section -->
+    <div id="login-section" class="login-section hidden">
+        <h2>Login to Drive Now</h2>
+        <div class="form-group">
+            <input type="text" id="username" placeholder="Username" />
+        </div>
+        <div class="form-group">
+            <input type="password" id="password" placeholder="Password" />
+        </div>
+        <button class="btn" onclick="login()">Sign In</button>
+        <div style="margin-top: 1rem; font-size: 0.9rem; color: #64748b;">
+            Demo: admin/admin (Admin) | user/user (User)
+        </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboard-section" class="container hidden">
+        <div class="dashboard-header">
+            <h1>🚗 Drive Now - Available Cars</h1>
+            <p style="color: rgba(255,255,255,0.9); font-size: 1.1rem;">Choose from our premium fleet - Available in all major cities including Mumbai, Delhi, Bangalore, Chennai, Pune, Hyderabad & Kolkata</p>
+            
+            <!-- Filters -->
+            <div class="filters-section">
+                <div class="filter-group">
+                    <label>📍 Location:</label>
+                    <select id="location-filter" onchange="applyFilters()">
+                        <option value="">All Locations</option>
+                        <option value="Mumbai">Mumbai</option>
+                        <option value="Delhi">Delhi</option>
+                        <option value="Bangalore">Bangalore</option>
+                        <option value="Chennai">Chennai</option>
+                        <option value="Pune">Pune</option>
+                        <option value="Hyderabad">Hyderabad</option>
+                        <option value="Kolkata">Kolkata</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>🚙 Car Type:</label>
+                    <select id="type-filter" onchange="applyFilters()">
+                        <option value="">All Types</option>
+                        <option value="Hatchback">Hatchback</option>
+                        <option value="Sedan">Sedan</option>
+                        <option value="SUV">SUV</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>💰 Price Range:</label>
+                    <select id="price-filter" onchange="applyFilters()">
+                        <option value="">All Prices</option>
+                        <option value="0-1500">Under ₹1,500</option>
+                        <option value="1500-2500">₹1,500 - ₹2,500</option>
+                        <option value="2500-5000">₹2,500+</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Admin Panel -->
+            <div id="admin-panel" class="admin-panel hidden">
+                <h2 style="color: white; margin: 2rem 0 1rem 0;">⚙️ Admin Panel</h2>
+                <div class="admin-form">
+                    <input type="text" id="new-car-name" placeholder="Car Name (e.g., BMW X5)" />
+                    <select id="new-car-type">
+                        <option value="">Select Type</option>
+                        <option value="Hatchback">Hatchback</option>
+                        <option value="Sedan">Sedan</option>
+                        <option value="SUV">SUV</option>
+                        <option value="Luxury">Luxury</option>
+                    </select>
+                    <input type="number" id="new-car-price" placeholder="Price per day" />
+                    <select id="new-car-location">
+                        <option value="">Select Location</option>
+                        <option value="Mumbai">Mumbai</option>
+                        <option value="Delhi">Delhi</option>
+                        <option value="Bangalore">Bangalore</option>
+                        <option value="Chennai">Chennai</option>
+                        <option value="Pune">Pune</option>
+                    </select>
+                    <input type="url" id="new-car-image" placeholder="Image URL (optional)" />
+                    <button class="btn" onclick="addCar()">Add Car</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="cars-grid">
+            <!-- Cars will be dynamically loaded here -->
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div id="booking-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeBookingModal()">&times;</span>
+            <h2 id="booking-car-name">Book Your Car</h2>
+            
+            <div class="date-input-section">
+                <h3>Select Pickup Date</h3>
+                <div class="calendar-header">
+                    <button onclick="changeMonth(-1)">&lt;</button>
+                    <h4 id="current-month"></h4>
+                    <button onclick="changeMonth(1)">&gt;</button>
+                </div>
+                <div id="calendar" class="calendar"></div>
+                
+                <div style="margin-top: 1rem;">
+                    <p><strong>Pickup Date:</strong> <span id="pickup-date">Not selected</span></p>
+                    <p><strong>Return Date:</strong> <span id="return-date">Not selected</span></p>
+                    <div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                        <p style="color: #92400e; font-weight: bold; margin: 0;">⚠️ Important: Return by 9:00 PM on the selected return date</p>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 1rem;">
+                    <input type="tel" id="phone-number" placeholder="Enter your phone number" style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px;">
+                </div>
+                
+                <div style="margin-top: 1rem; text-align: center;">
+                    <button class="btn" onclick="confirmBooking()" style="padding: 1rem 2rem;">Confirm Booking</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showLogin() {
+            document.getElementById('preview-section').classList.add('hidden');
+            document.getElementById('login-section').classList.remove('hidden');
+            document.getElementById('dashboard-section').classList.add('hidden');
+        }
+
+        let currentUser = null;
+        let cars = [
+            {id: 2, name: 'Maruti Swift', type: 'Hatchback', price: 1200, location: 'All Cities', image: 'https://imgd.aeplcdn.com/664x374/n/cw/ec/54399/swift-exterior-right-front-three-quarter-63.jpeg?isig=0&q=80'},
+            {id: 3, name: 'Honda City', type: 'Sedan', price: 1800, location: 'All Cities', image: 'https://imgd.aeplcdn.com/664x374/n/cw/ec/134287/city-exterior-right-front-three-quarter-76.jpeg?isig=0&q=80'},
+            {id: 4, name: 'Hyundai Creta', type: 'SUV', price: 2500, location: 'All Cities', image: 'https://imgd.aeplcdn.com/664x374/n/cw/ec/106815/creta-exterior-right-front-three-quarter-4.jpeg?isig=0&q=80'},
+            {id: 6, name: 'Tata Nexon', type: 'SUV', price: 2200, location: 'All Cities', image: 'https://imgd.aeplcdn.com/664x374/n/cw/ec/141867/nexon-exterior-right-front-three-quarter-71.jpeg?isig=0&q=80'},
+            {id: 7, name: 'Mahindra XUV300', type: 'SUV', price: 2800, location: 'All Cities', image: 'https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=600&h=400&fit=crop'},
+            {id: 8, name: 'Kia Seltos', type: 'SUV', price: 3200, location: 'All Cities', image: 'https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=600&h=400&fit=crop'}
+        ];
+
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if ((username === 'admin' && password === 'admin') || (username === 'user' && password === 'user')) {
+                currentUser = username;
+                document.getElementById('preview-section').classList.add('hidden');
+                document.getElementById('login-section').classList.add('hidden');
+                document.getElementById('dashboard-section').classList.remove('hidden');
+                document.getElementById('login-btn').classList.add('hidden');
+                document.getElementById('logout-btn').classList.remove('hidden');
+                document.getElementById('welcome-msg').textContent = `Welcome, ${username}! `;
+                
+                // Show admin panel only for admin
+                if (username === 'admin') {
+                    document.getElementById('admin-panel').classList.remove('hidden');
+                } else {
+                    document.getElementById('admin-panel').classList.add('hidden');
+                }
+                
+                renderCars();
+                alert('✅ Login successful!');
+            } else {
+                alert('❌ Invalid credentials! Use: admin/admin or user/user');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('preview-section').classList.remove('hidden');
+            document.getElementById('login-section').classList.add('hidden');
+            document.getElementById('dashboard-section').classList.add('hidden');
+            document.getElementById('login-btn').classList.remove('hidden');
+            document.getElementById('logout-btn').classList.add('hidden');
+            document.getElementById('welcome-msg').textContent = '';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('admin-panel').classList.add('hidden');
+            loadPreviewCars();
+        }
+
+        function renderCars() {
+            const carsGrid = document.querySelector('#dashboard-section .cars-grid');
+            if (!carsGrid) return;
+            
+            carsGrid.innerHTML = '';
+            
+            cars.forEach(car => {
+                const carCard = `
+                    <div class="car-card">
+                        <div class="car-image" style="background-image: url('${car.image}');">
+                        </div>
+                        <div class="car-info">
+                            <h3>${car.name}</h3>
+                            <p class="car-type">${car.type}</p>
+                            <p class="car-location">📍 ${car.location}</p>
+                            <div class="car-price">₹${car.price}/day</div>
+                            <button class="btn btn-book" onclick="bookCar('${car.name}', '${car.location}', ${car.price})">Book Now</button>
+                            ${currentUser === 'admin' ? `<button class="remove-btn" onclick="removeCar(${car.id})">Remove</button>` : ''}
+                        </div>
+                    </div>
+                `;
+                carsGrid.innerHTML += carCard;
+            });
+        }
+
+        function addCar() {
+            if (currentUser !== 'admin') {
+                alert('❌ Access denied! Admin only.');
+                return;
+            }
+            
+            const name = document.getElementById('new-car-name').value;
+            const type = document.getElementById('new-car-type').value;
+            const price = document.getElementById('new-car-price').value;
+            const location = document.getElementById('new-car-location').value;
+            const image = document.getElementById('new-car-image').value || 'https://imgd.aeplcdn.com/664x374/n/cw/ec/40087/innova-crysta-exterior-right-front-three-quarter-4.jpeg?isig=0&q=80';
+            
+            if (!name || !type || !price || !location) {
+                alert('⚠️ Please fill all required fields!');
+                return;
+            }
+            
+            const newCar = {
+                id: cars.length + 1,
+                name: name,
+                type: type,
+                price: parseInt(price),
+                location: location,
+                image: image
+            };
+            
+            cars.push(newCar);
+            renderCars();
+            loadPreviewCars();
+            
+            // Clear form
+            document.getElementById('new-car-name').value = '';
+            document.getElementById('new-car-type').value = '';
+            document.getElementById('new-car-price').value = '';
+            document.getElementById('new-car-location').value = '';
+            document.getElementById('new-car-image').value = '';
+            
+            alert('✅ Car added successfully!');
+        }
+
+        function removeCar(carId) {
+            if (currentUser !== 'admin') {
+                alert('❌ Access denied! Admin only.');
+                return;
+            }
+            
+            if (confirm('🗑️ Are you sure you want to remove this car?')) {
+                cars = cars.filter(car => car.id !== carId);
+                renderCars();
+                loadPreviewCars();
+                alert('✅ Car removed successfully!');
+            }
+        }
+
+        let currentBooking = {};
+        let currentDate = new Date();
+        let selectedPickupDate = null;
+        let selectedReturnDate = null;
+        let selectingPickup = true;
+
+        function bookCar(carModel, location, dailyRate) {
+            if (currentUser !== 'user' && currentUser !== 'admin') {
+                alert('❌ Please login to book cars!');
+                return;
+            }
+            
+            currentBooking = { carModel, location, dailyRate };
+            document.getElementById('booking-car-name').textContent = `Book ${carModel}`;
+            document.getElementById('booking-modal').style.display = 'block';
+            selectedPickupDate = null;
+            selectedReturnDate = null;
+            selectingPickup = true;
+            updateCalendar();
+            updateDateDisplay();
+        }
+
+        function closeBookingModal() {
+            document.getElementById('booking-modal').style.display = 'none';
+            document.getElementById('phone-number').value = '';
+        }
+
+        function changeMonth(direction) {
+            currentDate.setMonth(currentDate.getMonth() + direction);
+            updateCalendar();
+        }
+
+        function updateCalendar() {
+            const calendar = document.getElementById('calendar');
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                              'July', 'August', 'September', 'October', 'November', 'December'];
+            
+            document.getElementById('current-month').textContent = 
+                `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+            
+            const firstDay = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+            const lastDay = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+            const startDate = new Date(firstDay);
+            startDate.setDate(startDate.getDate() - firstDay.getDay());
+            
+            calendar.innerHTML = '';
+            
+            // Add day headers
+            const dayHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            dayHeaders.forEach(day => {
+                const dayHeader = document.createElement('div');
+                dayHeader.textContent = day;
+                dayHeader.style.fontWeight = 'bold';
+                dayHeader.style.padding = '0.5rem';
+                dayHeader.style.textAlign = 'center';
+                calendar.appendChild(dayHeader);
+            });
+            
+            // Add calendar days
+            for (let i = 0; i < 42; i++) {
+                const date = new Date(startDate);
+                date.setDate(startDate.getDate() + i);
+                
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+                dayElement.textContent = date.getDate();
+                
+                const today = new Date();
+                const isCurrentMonth = date.getMonth() === currentDate.getMonth();
+                const isPast = date < today.setHours(0,0,0,0);
+                
+                if (!isCurrentMonth || isPast) {
+                    dayElement.classList.add('disabled');
+                } else {
+                    const year = date.getFullYear();
+                    const month = String(date.getMonth() + 1).padStart(2, '0');
+                    const day = String(date.getDate()).padStart(2, '0');
+                    const dateStr = `${year}-${month}-${day}`;
+                    
+                    if ((selectedPickupDate && dateStr === selectedPickupDate) || 
+                        (selectedReturnDate && dateStr === selectedReturnDate)) {
+                        dayElement.classList.add('selected');
+                    }
+                    
+                    dayElement.onclick = () => selectDate(dateStr);
+                }
+                
+                calendar.appendChild(dayElement);
+            }
+        }
+
+        function selectDate(dateStr) {
+            if (selectingPickup) {
+                selectedPickupDate = dateStr;
+                selectingPickup = false;
+                alert('✅ Pickup date selected. Now select return date.');
+            } else {
+                if (new Date(dateStr) <= new Date(selectedPickupDate)) {
+                    alert('❌ Return date must be after pickup date!');
+                    return;
+                }
+                selectedReturnDate = dateStr;
+                selectingPickup = true;
+            }
+            updateCalendar();
+            updateDateDisplay();
+        }
+
+        function updateDateDisplay() {
+            document.getElementById('pickup-date').textContent = 
+                selectedPickupDate ? new Date(selectedPickupDate).toLocaleDateString() : 'Not selected';
+            document.getElementById('return-date').textContent = 
+                selectedReturnDate ? new Date(selectedReturnDate).toLocaleDateString() : 'Not selected';
+        }
+
+        function confirmBooking() {
+            if (!selectedPickupDate || !selectedReturnDate) {
+                alert('❌ Please select both pickup and return dates!');
+                return;
+            }
+            
+            const phone = document.getElementById('phone-number').value;
+            if (!phone) {
+                alert('❌ Please enter your phone number!');
+                return;
+            }
+            
+            // Calculate days and total cost
+            const start = new Date(selectedPickupDate);
+            const end = new Date(selectedReturnDate);
+            const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+            const totalCost = days * currentBooking.dailyRate;
+            
+            alert('🎉 Booking Confirmed!\n\n' +
+                  '🚗 Car: ' + currentBooking.carModel + '\n' +
+                  '📍 Location: ' + currentBooking.location + '\n' +
+                  '📅 Pickup: ' + new Date(selectedPickupDate).toLocaleDateString() + '\n' +
+                  '📅 Return: ' + new Date(selectedReturnDate).toLocaleDateString() + ' by 9:00 PM\n' +
+                  '📊 Duration: ' + days + ' days\n' +
+                  '💰 Total Cost: ₹' + totalCost.toLocaleString() + '\n' +
+                  '📱 Contact: ' + phone + '\n\n' +
+                  '⚠️ IMPORTANT: Please return the car by 9:00 PM on ' + new Date(selectedReturnDate).toLocaleDateString() + '\n' +
+                  '✅ Confirmation details will be sent to you!');
+            
+            closeBookingModal();
+        }
+
+        function loadPreviewCars() {
+            const previewGrid = document.getElementById('preview-cars-grid');
+            previewGrid.innerHTML = '';
+            
+            cars.forEach(car => {
+                const carCard = `
+                    <div class="car-card">
+                        <div class="car-image" style="background-image: url('${car.image}');">
+                        </div>
+                        <div class="car-info">
+                            <h3>${car.name}</h3>
+                            <p class="car-type">${car.type}</p>
+                            <p class="car-location">📍 ${car.location}</p>
+                            <div class="car-price">₹${car.price}/day</div>
+                            <button class="btn btn-book" onclick="showLogin()">Login to Book</button>
+                        </div>
+                    </div>
+                `;
+                previewGrid.innerHTML += carCard;
+            });
+        }
+
+        function applyFilters() {
+            const locationFilter = document.getElementById('location-filter').value;
+            const typeFilter = document.getElementById('type-filter').value;
+            const priceFilter = document.getElementById('price-filter').value;
+            
+            const filteredCars = cars.filter(car => {
+                const locationMatch = !locationFilter || car.location === locationFilter;
+                const typeMatch = !typeFilter || car.type === typeFilter;
+                
+                let priceMatch = true;
+                if (priceFilter) {
+                    const [min, max] = priceFilter.split('-').map(Number);
+                    priceMatch = car.price >= min && (max ? car.price <= max : true);
+                }
+                
+                return locationMatch && typeMatch && priceMatch;
+            });
+            
+            renderFilteredCars(filteredCars);
+        }
+        
+        function renderFilteredCars(filteredCars) {
+            const carsGrid = document.querySelector('#dashboard-section .cars-grid');
+            if (!carsGrid) return;
+            
+            carsGrid.innerHTML = '';
+            
+            filteredCars.forEach(car => {
+                const carCard = `
+                    <div class="car-card">
+                        <div class="car-image" style="background-image: url('${car.image}');">
+                        </div>
+                        <div class="car-info">
+                            <h3>${car.name}</h3>
+                            <p class="car-type">${car.type}</p>
+                            <p class="car-location">📍 ${car.location}</p>
+                            <div class="car-price">₹${car.price}/day</div>
+                            <button class="btn btn-book" onclick="bookCar('${car.name}', '${car.location}', ${car.price})">Book Now</button>
+                            ${currentUser === 'admin' ? `<button class="remove-btn" onclick="removeCar(${car.id})">Remove</button>` : ''}
+                        </div>
+                    </div>
+                `;
+                carsGrid.innerHTML += carCard;
+            });
+        }
+
+        // Load preview cars on page load
+        window.onload = function() {
+            loadPreviewCars();
+        }
+    </script>
+</body>
+</html>
